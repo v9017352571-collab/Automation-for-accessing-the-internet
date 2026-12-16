@@ -1,0 +1,52 @@
+su root
+systemctl stop nftables
+
+sudo apt install sshpass
+sudo apt install arp-scan
+
+
+# Вариант 1
+
+sudo nano /etc/systemd/system/nftables-manager.service
+
+[Unit]
+Description=NFTables auto manager for school
+After=network.target
+
+[Service]
+Type=simple
+# Путь к твоему Python-скрипту
+ExecStart=/usr/bin/python3 /путь/к/твоему/main.py
+# Рабочая директория (где лежат constants.py и work_with_a_PC.py)
+WorkingDirectory=/путь/к/твоему/
+# Перезапуск, если скрипт упал
+Restart=always
+RestartSec=10
+# Запуск от root (нужно для sshpass и работы с сетью)
+User=root
+
+[Install]
+WantedBy=muцlti-user.target
+
+
+
+# Перезагружаем список сервисов
+sudo systemctl daemon-reload
+
+# Включаем автозапуск при загрузке
+sudo systemctl enable nftables-manager.service
+
+# Запускаем прямо сейчас (без перезагрузки)
+sudo systemctl start nftables-manager.service
+
+
+# Статус (работает/не работает)
+sudo systemctl status nftables-manager.service
+
+# Посмотреть логи (что скрипт выводит через print)
+sudo journalctl -u nftables-manager.service -f
+
+
+# Вариант 2
+sudo crontab -e
+@reboot /usr/bin/python3 /путь/к/твоему/main.py >> /var/log/nftables-manager.log 2>&1
